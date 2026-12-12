@@ -1,0 +1,128 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Consider any family $(U_{0,n})_{n\\ge 2}$ of connected ordered gate patterns. At each size $n$, the pattern on $n$ qubits consists entirely of $J_n$ RBS gates or entirely of $J_n$ FBS gates. Assume $J_n=O(n^a)$ for some $a\\in\\mathbb{N}$. Fix a positive integer Hamming weight $k$ independently of $n$",
+      "id": "pattern-family-and-weight",
+      "lean_fragment": "    ∀ (pattern : (n : ℕ) → List (Fin n × Fin n)) (fermionic : ℕ → Bool) (k : ℕ),\n      1 ≤ k →\n      (∀ n, 2 ≤ n →\n        (∀ e ∈ pattern n, e.1 ≠ e.2) ∧\n        (SimpleGraph.fromRel (fun a b => (a, b) ∈ pattern n)).Connected) →\n      (∃ (C : ℝ) (a N : ℕ), 0 < C ∧ ∀ n ≥ N,\n        ((pattern n).length : ℝ) ≤ C * (n : ℝ) ^ a) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each gate acts on a pair of distinct qubits, and the undirected graph with one edge for each such pair is connected on all $n$ qubits.",
+      "id": "connected-qubit-pattern",
+      "lean_fragment": "      (∀ n, 2 ≤ n →\n        (∀ e ∈ pattern n, e.1 ≠ e.2) ∧\n        (SimpleGraph.fromRel (fun a b => (a, b) ∈ pattern n)).Connected) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The computational basis is indexed by the $k$-element subsets of the qubits. Each gate acts on a pair of distinct qubits, and the undirected graph with one edge for each such pair is connected on all $n$ qubits. The first gate in the pattern acts first. A gate fixes configurations in which its endpoint bits agree. It rotates configurations with opposite endpoint bits in the ordered two-state basis $(|01\\rangle,|10\\rangle)$ by the block\n$$\n\\begin{pmatrix}\\cos\\theta&\\sin\\theta\\\\-\\sin\\theta&\\cos\\theta\\end{pmatrix}.\n$$\nFor FBS, replace $\\theta$ by $(-1)^f\\theta$, where $f$ is the number of occupied qubits strictly between the two endpoints.",
+      "id": "sector-and-gate-entries",
+      "lean_fragment": "  let Config (n k : ℕ) := {s : Finset (Fin n) // s.card = k}\n  let Quad (n k : ℕ) := Config n k × Config n k × Config n k × Config n k\n  let swapConfig {n k : ℕ} (a b : Fin n) (s : Config n k) : Config n k :=\n    ⟨s.val.map (Equiv.swap a b).toEmbedding, by\n      simpa only [Finset.card_map] using s.property⟩\n  let gateEntry {n k : ℕ} (fermionic : Bool) (a b : Fin n) (θ : ℝ)\n      (s t : Config n k) : ℝ :=\n    let swapped := swapConfig a b t\n    if swapped = t then\n      if s = t then 1 else 0\n    else if s = t then\n      Real.cos θ\n    else if s = swapped then\n      let orientedSign : ℝ := if a ∈ t.val then 1 else -1\n      let between := t.val.filter (fun q => min a b < q ∧ q < max a b)\n      let paritySign : ℝ := if fermionic = true ∧ between.card % 2 = 1 then -1 else 1\n      orientedSign * paritySign * Real.sin θ\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $U_j(\\theta_j)$ be the sector matrix of gate $j$ and write $U_{0,n}(\\theta)=U_{J_n}(\\theta_{J_n})\\cdots U_1(\\theta_1)$. The angles are independent and uniform on $[0,2\\pi]$.",
+      "id": "circuit-product-and-angle-law",
+      "lean_fragment": "          let moment : Matrix (Quad n k) (Quad n k) ℂ :=\n            ((pattern n).map (momentGate (k := k) (fermionic n))).reverse.prod",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $A_n$ be the difference between the Haar and the circuit second-moment operators,\n$$\nA_n=\\mathbb{E}_{V\\sim\\operatorname{Haar}(U(d_{k,n}))}\n  [V^{\\otimes 2}\\otimes\\overline V^{\\otimes 2}]\n-\\mathbb{E}_{\\theta}[U_{0,n}(\\theta)^{\\otimes 2}\\otimes\\overline{U_{0,n}(\\theta)}^{\\otimes 2}].\n$$\nHere the bar denotes entrywise complex conjugation.",
+      "id": "complex-haar-second-moment",
+      "lean_fragment": "  let momentGate {n k : ℕ} (fermionic : Bool) (e : Fin n × Fin n) :\n      Matrix (Quad n k) (Quad n k) ℂ :=\n    fun p q =>\n      let integrand (θ : ℝ) : ℝ :=\n        let entry := gateEntry fermionic e.1 e.2 θ\n        entry p.1 q.1 * entry p.2.1 q.2.1 *\n          entry p.2.2.1 q.2.2.1 * entry p.2.2.2 q.2.2.2\n      Complex.ofReal\n        (intervalIntegral.integral integrand MeasureTheory.volume 0 (2 * Real.pi) /\n          (2 * Real.pi))\n  let haarMoment (n k : ℕ) : Matrix (Quad n k) (Quad n k) ℂ :=\n    let d : ℂ := Fintype.card (Config n k)\n    let straight (p : Quad n k) : ℂ :=\n      if p.1 = p.2.2.1 ∧ p.2.1 = p.2.2.2 then 1 else 0\n    let crossed (p : Quad n k) : ℂ :=\n      if p.1 = p.2.2.2 ∧ p.2.1 = p.2.2.1 then 1 else 0\n    fun p q =>\n      (straight p * straight q + crossed p * crossed q -\n        (straight p * crossed q + crossed p * straight q) / d) / (d ^ 2 - 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $T_n=T_{J_n}\\cdots T_1$, where $(T_j)_{s,t}=|(U_j(\\pi/4))_{s,t}|^2$ in the computational basis.",
+      "id": "stochastic-gate-and-product",
+      "lean_fragment": "  let stochasticGate {n k : ℕ} (e : Fin n × Fin n) :\n      Matrix (Config n k) (Config n k) ℂ :=\n    fun s t => (if s = t then 1 / 2 else 0) +\n      (if s = swapConfig e.1 e.2 t then 1 / 2 else 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Put $\\Delta_n=1-|\\lambda_2(T_n)|$, where $\\lambda_2$ is the eigenvalue with the second-largest modulus, counting algebraic multiplicity.",
+      "id": "absolute-gap-and-eigenvalues",
+      "lean_fragment": "        inversePolynomial (fun n gap => 2 ≤ n → k < n →\n          let stochastic : Matrix (Config n k) (Config n k) ℂ :=\n            ((pattern n).map (stochasticGate (k := k))).reverse.prod\n          ∀ (μ : ℂ) (v : Config n k → ℂ), v ≠ 0 → (∑ s, v s) = 0 →\n            stochastic *ᵥ v = μ • v → ‖μ‖ ≤ 1 - gap))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every such family and every fixed positive integer $k$, the following two conditions are equivalent.\n$$\n\\log\\!\\left(\\frac{1}{\\|A_n\\|_{\\mathrm{op}}}\\right)\\in\\Omega(1/\\operatorname{poly}(n))\n\\quad\\Longleftrightarrow\\quad\n\\Delta_n\\in\\Omega(1/\\operatorname{poly}(n)).\n$$",
+      "id": "two-directions-and-norm",
+      "lean_fragment": "      (inversePolynomial (fun n gap => 2 ≤ n → k < n →\n          let moment : Matrix (Quad n k) (Quad n k) ℂ :=\n            ((pattern n).map (momentGate (k := k) (fermionic n))).reverse.prod\n          let difference := haarMoment n k - moment\n          ∀ v : Quad n k → ℂ,\n            (∑ p, ‖(difference *ᵥ v) p‖ ^ 2) ≤\n              (Real.exp (-gap)) ^ 2 * (∑ p, ‖v p‖ ^ 2))\n        ↔\n        inversePolynomial (fun n gap => 2 ≤ n → k < n →\n          let stochastic : Matrix (Config n k) (Config n k) ℂ :=\n            ((pattern n).map (stochasticGate (k := k))).reverse.prod\n          ∀ (μ : ℂ) (v : Config n k → ℂ), v ≠ 0 → (∑ s, v s) = 0 →\n            stochastic *ᵥ v = μ • v → ‖μ‖ ≤ 1 - gap))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each condition has its own constants $c>0$, $b\\in\\mathbb{N}$ and $N\\in\\mathbb{N}$ giving a lower bound of $c/n^b$ for all $n\\ge N$ with $n\\ge 2$ and $n>k$. The moment condition includes $\\|A_n\\|_{\\mathrm{op}}=0$ through its equivalent bound $\\|A_n\\|_{\\mathrm{op}}\\le \\exp(-c/n^b)$.",
+      "id": "eventual-bounds-and-zero-case",
+      "lean_fragment": "  let inversePolynomial (bound : ℕ → ℝ → Prop) : Prop :=\n    ∃ (c : ℝ) (b N : ℕ), 0 < c ∧ ∀ n ≥ N, bound n (c / (n : ℝ) ^ b)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-17bea450d062349ed88c036052025711f6f43a6d",
+  "reading": {
+    "en": {
+      "contribution": "The target compares inverse-polynomial lower bounds for a logarithmic second-moment contraction rate and for the absolute spectral gap of the stochastic matrix associated with the same pattern. Each bound can use its own constants.",
+      "credit": "Léo Monbroussou, Eliott Z. Mamon, Jonas Landman, Alex B. Grilo, Romain Kukla and Elham Kashefi posed the comparison in the future-work passage of their Quantum article. Their spectral gap conjecture supplies the stochastic side of the comparison.",
+      "motivation": "The authors ask whether rapid mixing of computational-basis probabilities is equivalent to rapid convergence of the full second moment to its complex unitary Haar value for these circuits.",
+      "statement": "Consider any family $(U_{0,n})_{n\\ge 2}$ of connected ordered gate patterns. At each size $n$, the pattern on $n$ qubits consists entirely of $J_n$ RBS gates or entirely of $J_n$ FBS gates. Assume $J_n=O(n^a)$ for some $a\\in\\mathbb{N}$. Fix a positive integer Hamming weight $k$ independently of $n$ and work for $n>k$. The sector has dimension $d_{k,n}=\\binom{n}{k}$. Let $U_j(\\theta_j)$ be the sector matrix of gate $j$ and write $U_{0,n}(\\theta)=U_{J_n}(\\theta_{J_n})\\cdots U_1(\\theta_1)$. The angles are independent and uniform on $[0,2\\pi]$.\n\nLet $A_n$ be the difference between the Haar and the circuit second-moment operators,\n$$\nA_n=\\mathbb{E}_{V\\sim\\operatorname{Haar}(U(d_{k,n}))}\n  [V^{\\otimes 2}\\otimes\\overline V^{\\otimes 2}]\n-\\mathbb{E}_{\\theta}[U_{0,n}(\\theta)^{\\otimes 2}\\otimes\\overline{U_{0,n}(\\theta)}^{\\otimes 2}].\n$$\nHere the bar denotes entrywise complex conjugation. Let $T_n=T_{J_n}\\cdots T_1$, where $(T_j)_{s,t}=|(U_j(\\pi/4))_{s,t}|^2$ in the computational basis. Put $\\Delta_n=1-|\\lambda_2(T_n)|$, where $\\lambda_2$ is the eigenvalue with the second-largest modulus, counting algebraic multiplicity.\n\nFor every such family and every fixed positive integer $k$, the following two conditions are equivalent.\n$$\n\\log\\!\\left(\\frac{1}{\\|A_n\\|_{\\mathrm{op}}}\\right)\\in\\Omega(1/\\operatorname{poly}(n))\n\\quad\\Longleftrightarrow\\quad\n\\Delta_n\\in\\Omega(1/\\operatorname{poly}(n)).\n$$\nEach condition has its own constants $c>0$, $b\\in\\mathbb{N}$ and $N\\in\\mathbb{N}$ giving a lower bound of $c/n^b$ for all $n\\ge N$ with $n\\ge 2$ and $n>k$. The moment condition includes $\\|A_n\\|_{\\mathrm{op}}=0$ through its equivalent bound $\\|A_n\\|_{\\mathrm{op}}\\le \\exp(-c/n^b)$.",
+      "title": "Equivalence of Haar moment and stochastic spectral gap bounds for beam splitter circuits"
+    },
+    "zh": {
+      "contribution": "目标对同一门模式的二阶矩对数收缩率和对应随机矩阵的绝对谱隙比较逆多项式下界。两项下界各自选取常数。",
+      "credit": "Léo Monbroussou、Eliott Z. Mamon、Jonas Landman、Alex B. Grilo、Romain Kukla 和 Elham Kashefi 在其 Quantum 论文的后续研究段落提出这一比较。该论文的谱隙猜想给出比较中的随机矩阵判据。",
+      "motivation": "原作者询问，对这类电路，计算基概率的快速混合是否等价于完整二阶矩向复酉群 Haar 二阶矩的快速收敛。",
+      "statement": "取任意连通有序门模式族 $(U_{0,n})_{n\\ge 2}$。在每个规模 $n$，相应模式作用于 $n$ 个量子比特，且全部 $J_n$ 个门均为 RBS 门或均为 FBS 门。假设对某个 $a\\in\\mathbb{N}$ 有 $J_n=O(n^a)$。固定与 $n$ 无关的正整数汉明重量 $k$，考虑 $n>k$ 的情形。该扇区的维数为 $d_{k,n}=\\binom{n}{k}$。记第 $j$ 个门在该扇区的矩阵为 $U_j(\\theta_j)$，并写作 $U_{0,n}(\\theta)=U_{J_n}(\\theta_{J_n})\\cdots U_1(\\theta_1)$。各角度独立且在 $[0,2\\pi]$ 上均匀分布。\n\n记 Haar 二阶矩算子与电路二阶矩算子之差为\n$$\nA_n=\\mathbb{E}_{V\\sim\\operatorname{Haar}(U(d_{k,n}))}\n  [V^{\\otimes 2}\\otimes\\overline V^{\\otimes 2}]\n-\\mathbb{E}_{\\theta}[U_{0,n}(\\theta)^{\\otimes 2}\\otimes\\overline{U_{0,n}(\\theta)}^{\\otimes 2}].\n$$\n横线表示逐项复共轭。令 $T_n=T_{J_n}\\cdots T_1$，其中计算基下的 $(T_j)_{s,t}=|(U_j(\\pi/4))_{s,t}|^2$。令 $\\Delta_n=1-|\\lambda_2(T_n)|$，其中 $\\lambda_2$ 是按代数重数计的模第二大的特征值。\n\n对每个这样的模式族和每个固定的正整数 $k$，下列两个条件等价。\n$$\n\\log\\!\\left(\\frac{1}{\\|A_n\\|_{\\mathrm{op}}}\\right)\\in\\Omega(1/\\operatorname{poly}(n))\n\\quad\\Longleftrightarrow\\quad\n\\Delta_n\\in\\Omega(1/\\operatorname{poly}(n)).\n$$\n每个条件各自量化常数 $c>0$、$b\\in\\mathbb{N}$ 和 $N\\in\\mathbb{N}$，要求对所有满足 $n\\ge N$、$n\\ge 2$ 和 $n>k$ 的 $n$ 有下界 $c/n^b$。二阶矩条件采用等价的不等式 $\\|A_n\\|_{\\mathrm{op}}\\le \\exp(-c/n^b)$，从而也涵盖 $\\|A_n\\|_{\\mathrm{op}}=0$。",
+      "title": "分束器电路的 Haar 二阶矩判据与随机矩阵谱隙判据的等价性"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-234406-3660-HaarMomentAndStochasticGapEquivalence",
+  "review_scope": {
+    "boundary_cases": "The criteria range over qubit counts at least two and greater than the weight, so the sector has dimension at least two. The exponential norm bound covers a zero moment difference. Algebraic multiplicity determines the order of the eigenvalue moduli.",
+    "correspondence": {
+      "conclusion": "For every eligible family and fixed positive weight, the Haar moment criterion holds if and only if the stochastic spectral gap criterion holds. The two bounds have separately quantified witnesses.",
+      "correspondence": "The complex Haar average is the projection onto the two unitary invariant pairings. Squared Euclidean vector bounds encode its operator norm difference from the angle-averaged moment, and the nonconstant spectrum encodes the absolute gap.",
+      "definitions": "The target represents the fixed-weight sector by subsets, the gates by real rotation matrices, the two moments by their entries, and the stochastic gap by the spectrum on the zero-sum subspace.",
+      "hypotheses": "The comparison uses the connected families and polynomial pattern lengths from the spectral gap conjecture and the fixed-weight setting of the variance theorem. Every size uses a single gate type and the gate angles have independent uniform laws.",
+      "reviewer": "site-review-EyxhIOpBv8PRKGjNAytSDKanuSc-nuUWkfF8gQe7T6k",
+      "scope": "The original authors ask for the equivalence in their future-work passage. The repetition scale question, the existence of polynomial-depth designs, and the spectral gap conjecture have their own statements in the article.",
+      "source_statement": "The future-work sentence at the end of the comparison in Appendix F, subsection ten asks whether the two displayed assumptions are equivalent for given beam splitter patterns."
+    },
+    "dependencies": "Mathlib supplies finite configurations and matrices, graph connectedness, real interval integration and exponential, and complex norms and scalar actions. The frozen proposition imports Mathlib.",
+    "domains": "The qubit count and fixed positive weight are natural numbers. For sizes above the weight with at least two qubits, the vector spaces are complex and are indexed by fixed-cardinality configurations or four copies of that index set.",
+    "nonvacuity": "Paths of consecutive qubits give connected families of linear size. A fixed positive weight leaves infinitely many eligible sizes, and the corresponding sector has at least two basis states.",
+    "preparer": "site-publication-17bea450d062349ed88c036052025711f6f43a6d",
+    "reviewer": "site-review-EyxhIOpBv8PRKGjNAytSDKanuSc-nuUWkfF8gQe7T6k",
+    "source_sha256": "b453ed7c8aa7183598833682fe7de124c05a5e03087f96f116fb9bab02817977",
+    "target_digest": "ef401a62fd54fcfb8f4ca123c003660a1cb43d04efb76bb6af9ddbdf94e2dbc6"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Léo Monbroussou",
+      "Eliott Z. Mamon",
+      "Jonas Landman",
+      "Alex B. Grilo",
+      "Romain Kukla",
+      "Elham Kashefi"
+    ],
+    "locator": "Appendix F, subsection ten, pages 46 and 47, Equations F dot Ninety-three and F dot Ninety-four and the future-work passage at the top of page 47. Equations F dot Ninety and F dot Ninety-one define the moment bound and operator.",
+    "path": "README.md",
+    "prior_credit": "Monbroussou, Mamon, Landman, Grilo, Kukla and Kashefi posed the comparison in the future-work passage. Their spectral gap conjecture supplies the stochastic condition in that comparison.",
+    "revision": "17bea450d062349ed88c036052025711f6f43a6d",
+    "sha256": "b453ed7c8aa7183598833682fe7de124c05a5e03087f96f116fb9bab02817977"
+  },
+  "source_digest": "b453ed7c8aa7183598833682fe7de124c05a5e03087f96f116fb9bab02817977",
+  "sources": {
+    "README.md": {
+      "sha256": "b453ed7c8aa7183598833682fe7de124c05a5e03087f96f116fb9bab02817977"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\ndef wishpool_target_prop : Prop := by\n  classical\n  let Config (n k : ℕ) := {s : Finset (Fin n) // s.card = k}\n  let Quad (n k : ℕ) := Config n k × Config n k × Config n k × Config n k\n  let swapConfig {n k : ℕ} (a b : Fin n) (s : Config n k) : Config n k :=\n    ⟨s.val.map (Equiv.swap a b).toEmbedding, by\n      simpa only [Finset.card_map] using s.property⟩\n  let gateEntry {n k : ℕ} (fermionic : Bool) (a b : Fin n) (θ : ℝ)\n      (s t : Config n k) : ℝ :=\n    let swapped := swapConfig a b t\n    if swapped = t then\n      if s = t then 1 else 0\n    else if s = t then\n      Real.cos θ\n    else if s = swapped then\n      let orientedSign : ℝ := if a ∈ t.val then 1 else -1\n      let between := t.val.filter (fun q => min a b < q ∧ q < max a b)\n      let paritySign : ℝ := if fermionic = true ∧ between.card % 2 = 1 then -1 else 1\n      orientedSign * paritySign * Real.sin θ\n    else 0\n  let momentGate {n k : ℕ} (fermionic : Bool) (e : Fin n × Fin n) :\n      Matrix (Quad n k) (Quad n k) ℂ :=\n    fun p q =>\n      let integrand (θ : ℝ) : ℝ :=\n        let entry := gateEntry fermionic e.1 e.2 θ\n        entry p.1 q.1 * entry p.2.1 q.2.1 *\n          entry p.2.2.1 q.2.2.1 * entry p.2.2.2 q.2.2.2\n      Complex.ofReal\n        (intervalIntegral.integral integrand MeasureTheory.volume 0 (2 * Real.pi) /\n          (2 * Real.pi))\n  let haarMoment (n k : ℕ) : Matrix (Quad n k) (Quad n k) ℂ :=\n    let d : ℂ := Fintype.card (Config n k)\n    let straight (p : Quad n k) : ℂ :=\n      if p.1 = p.2.2.1 ∧ p.2.1 = p.2.2.2 then 1 else 0\n    let crossed (p : Quad n k) : ℂ :=\n      if p.1 = p.2.2.2 ∧ p.2.1 = p.2.2.1 then 1 else 0\n    fun p q =>\n      (straight p * straight q + crossed p * crossed q -\n        (straight p * crossed q + crossed p * straight q) / d) / (d ^ 2 - 1)\n  let stochasticGate {n k : ℕ} (e : Fin n × Fin n) :\n      Matrix (Config n k) (Config n k) ℂ :=\n    fun s t => (if s = t then 1 / 2 else 0) +\n      (if s = swapConfig e.1 e.2 t then 1 / 2 else 0)\n  let inversePolynomial (bound : ℕ → ℝ → Prop) : Prop :=\n    ∃ (c : ℝ) (b N : ℕ), 0 < c ∧ ∀ n ≥ N, bound n (c / (n : ℝ) ^ b)\n  exact\n    ∀ (pattern : (n : ℕ) → List (Fin n × Fin n)) (fermionic : ℕ → Bool) (k : ℕ),\n      1 ≤ k →\n      (∀ n, 2 ≤ n →\n        (∀ e ∈ pattern n, e.1 ≠ e.2) ∧\n        (SimpleGraph.fromRel (fun a b => (a, b) ∈ pattern n)).Connected) →\n      (∃ (C : ℝ) (a N : ℕ), 0 < C ∧ ∀ n ≥ N,\n        ((pattern n).length : ℝ) ≤ C * (n : ℝ) ^ a) →\n      (inversePolynomial (fun n gap => 2 ≤ n → k < n →\n          let moment : Matrix (Quad n k) (Quad n k) ℂ :=\n            ((pattern n).map (momentGate (k := k) (fermionic n))).reverse.prod\n          let difference := haarMoment n k - moment\n          ∀ v : Quad n k → ℂ,\n            (∑ p, ‖(difference *ᵥ v) p‖ ^ 2) ≤\n              (Real.exp (-gap)) ^ 2 * (∑ p, ‖v p‖ ^ 2))\n        ↔\n        inversePolynomial (fun n gap => 2 ≤ n → k < n →\n          let stochastic : Matrix (Config n k) (Config n k) ℂ :=\n            ((pattern n).map (stochasticGate (k := k))).reverse.prod\n          ∀ (μ : ℂ) (v : Config n k → ℂ), v ≠ 0 → (∑ s, v s) = 0 →\n            stochastic *ᵥ v = μ • v → ‖μ‖ ≤ 1 - gap))\n",
+    "state": "preparing",
+    "target_digest": "ef401a62fd54fcfb8f4ca123c003660a1cb43d04efb76bb6af9ddbdf94e2dbc6"
+  },
+  "target_id": "proposition"
+}

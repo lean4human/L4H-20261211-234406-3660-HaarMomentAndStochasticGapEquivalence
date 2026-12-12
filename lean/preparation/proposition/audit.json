@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The moment and gap sides exclude sizes at or below the weight as well as sizes below two.",
+      "clause": "pattern-family-and-weight",
+      "conclusion": "Both sides of the comparison refer to the same family, the same gate-type choices and the same fixed weight.",
+      "definitions": "The hypothesis on the length uses a positive real constant, a natural exponent and a threshold to express a polynomial upper bound.",
+      "dependencies": "The dependent list type places each gate endpoint in the finite set of qubits at its own size.",
+      "hypotheses": "Connectivity is required at every size of at least two, while the bound on the pattern length is eventual.",
+      "nonvacuity": "One gate for each link in a qubit path gives a connected family whose length is linear in the size.",
+      "quantifiers": "The pattern list depends on the qubit count. A Boolean picks one gate type per size, and one positive natural weight is fixed for the whole family.",
+      "scope_and_credit": "Appendix F subsections seven and eight give the pattern family and weight setting used in the authors' comparison.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An isolated qubit at a size of at least two violates connectedness, while repeated gates preserve the set of edges.",
+      "clause": "connected-qubit-pattern",
+      "conclusion": "The connectedness test requires a path between any two qubits in the flattened diagram.",
+      "definitions": "The paper puts arrow tips at both ends of each gate link. Strong connectivity of that directed graph is undirected connectivity of the gate links.",
+      "dependencies": "The Lean simple graph constructed from the list relation symmetrizes the relation and excludes loops.",
+      "hypotheses": "The graph has all the qubits as vertices, and every endpoint pair in the gate list contributes an edge in either ordering.",
+      "nonvacuity": "The authors give a circuit using each link of a qubit path once as an example of a connected pattern.",
+      "quantifiers": "For every qubit count of at least two, every gate in its specific ordered list must have distinct endpoints.",
+      "scope_and_credit": "Definition Nine on page ten, Definition F One on page thirty-six, and the line-down example in subsection nine identify the convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal endpoint bits give a unit diagonal entry. With zero occupied sites between the endpoints the fermionic sign is positive.",
+      "clause": "sector-and-gate-entries",
+      "conclusion": "The diagonal entries on an affected pair are cosines. In the ordered two-state basis the upper off-diagonal entry is the signed sine and the lower is its negative.",
+      "definitions": "An occupied-qubit subset indexes each basis state. The swap of the two endpoints accounts both for fixed configurations and for each two-state block.",
+      "dependencies": "Finite subsets, a transposition embedding, the real sine and cosine, and a parity check give the entries.",
+      "hypotheses": "Distinct endpoints and fixed subset cardinality ensure that swapping retains the same sector. Fermionic parity counts occupied sites strictly between the endpoints.",
+      "nonvacuity": "The sector is nonempty and admits both opposite endpoint configurations for an allowed size and positive weight.",
+      "quantifiers": "For each eligible size and fixed weight, the matrix entries range over every pair of configurations in that sector.",
+      "scope_and_credit": "Definitions Two through Four on page three specify the basis and real beam splitter blocks.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Reversing the convention for an endpoint pair negates its angle and leaves the full-circle angle average invariant.",
+      "clause": "circuit-product-and-angle-law",
+      "conclusion": "The expectation of the representation of the circuit equals the ordered product of single-gate moment matrices by multiplicativity and independence.",
+      "definitions": "Column vectors see the first listed gate first. The matrix of the fourfold tensor representation therefore uses the reversed list product.",
+      "dependencies": "The gate moments use real interval integration divided by the interval length, followed by complex inclusion and matrix multiplication.",
+      "hypotheses": "The angle law is the product of normalized uniform laws on the full circle. Each fixed-size list is finite.",
+      "nonvacuity": "Each single-gate matrix entry is bounded and continuous in the angle, so its average is defined.",
+      "quantifiers": "There is one independent uniform angle per gate occurrence, including repeated occurrences of the same endpoint pair.",
+      "scope_and_credit": "The paper's uniform distribution and time-order conventions occur in Lemma One, Definition Nine and Appendix F subsections three and five.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The Haar pairing norms squared are the squared sector dimension and their mutual inner product is the sector dimension.",
+      "clause": "complex-haar-second-moment",
+      "conclusion": "The inverse Gram matrix of the two invariant tensors yields the stated Haar entries. Real gate entries equal their conjugates in the circuit average.",
+      "definitions": "The four tensor indices place the two original factors before the two conjugate factors. The invariant pairings are the straight and crossed Kronecker tensors.",
+      "dependencies": "Normalized Haar averaging in a unitary representation is the orthogonal projection onto its invariant space. The two pairings span that space at tensor order two.",
+      "hypotheses": "At an eligible size the sector dimension is at least two. Its squared dimension minus one is positive and the invariant pairings are independent.",
+      "nonvacuity": "At weight one and size two the sector already has two configurations, so the two pairing tensors are available at the smallest admissible size.",
+      "quantifiers": "The averages are taken over the full complex unitary Haar law at each sector dimension and over all the circuit angles at the same size.",
+      "scope_and_credit": "Equations F dot Ninety and F dot Ninety-one define the moment comparison with the Haar measure on the complex unitary group.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If the swap fixes a configuration, the two half contributions add to one in the same diagonal entry.",
+      "clause": "stochastic-gate-and-product",
+      "conclusion": "The full stochastic matrix multiplies the individual stochastic matrices in time order of action on columns.",
+      "definitions": "A single stochastic gate averages the identity and the permutation induced by transposing the two endpoints.",
+      "dependencies": "Lean uses the same configuration swap as in the circuit matrix, with the stochastic product at target lines sixty-seven and sixty-eight.",
+      "hypotheses": "At the angle of forty-five degrees the sine and cosine squares both equal one half. The fermionic signs disappear under entrywise modulus squaring.",
+      "nonvacuity": "Every single stochastic gate is doubly stochastic and preserves the constant vector. So does the product.",
+      "quantifiers": "The definition applies to every ordered gate and every row and column in the fixed-weight computational basis.",
+      "scope_and_credit": "Equation F dot Eight defines the gate matrix and Equation F dot Fourteen fixes the product order.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The block decomposition applies to nonnormal and nondiagonalizable products. An extra copy of eigenvalue one gives gap zero.",
+      "clause": "absolute-gap-and-eigenvalues",
+      "conclusion": "The largest eigenvalue modulus of the zero-sum block is the second largest eigenvalue modulus of the full matrix counted with algebraic multiplicity.",
+      "definitions": "Double stochasticity splits the finite complex vector space into the constant block and the invariant zero-sum block.",
+      "dependencies": "Complex eigenvectors express the spectrum of the zero-sum block. Algebraic multiplicity follows from the characteristic polynomial of the block decomposition.",
+      "hypotheses": "The constant block contributes one copy of eigenvalue one, and all eigenvalues have modulus at most one.",
+      "nonvacuity": "The eligible sector has dimension at least two and its zero-sum block has positive dimension, so it has a complex eigenvalue.",
+      "quantifiers": "Every complex eigenvalue with a nonzero zero-sum eigenvector is subject to the norm bound at each eligible size.",
+      "scope_and_credit": "The paper defines the absolute gap on page thirty-two and proves double stochasticity in Lemma F Six.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The bound on all vectors includes the zero vector and its square is sound because both norms and the exponential are nonnegative.",
+      "clause": "two-directions-and-norm",
+      "conclusion": "The biconditional asserts each inverse-polynomial criterion implies the other, in the two separate directions of the original question.",
+      "definitions": "The Schatten infinity norm is the largest singular value. Bounding its square is equivalent to the squared Euclidean matrix action bound on every vector.",
+      "dependencies": "The norm difference comes from the entries of the two moments with the same row and column indexing. The gap is given by the complementary spectral block.",
+      "hypotheses": "At eligible sizes the left bound concerns the difference between the Haar projection and the single-pattern moment, with the angle distribution fixed as stated.",
+      "nonvacuity": "The comparison ranges over nonempty connected families and positive-dimensional sectors on each side.",
+      "quantifiers": "The equivalence is inside the universal quantifiers over pattern families, gate choices and positive fixed weights.",
+      "scope_and_credit": "The original future-work passage explicitly asks for equivalence of Equations F dot Ninety-three and F dot Ninety-four.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The exponential formulation includes a zero norm difference, matching an infinite logarithmic rate under the natural extension at zero.",
+      "clause": "eventual-bounds-and-zero-case",
+      "conclusion": "Exponentiating the negative logarithmic rate turns the moment bound into the exponential norm estimate, while subtracting from one gives the eigenvalue modulus bound.",
+      "definitions": "An inverse-polynomial lower bound is a positive constant divided by a power of the qubit count for every size beyond the threshold and in the sector domain.",
+      "dependencies": "Lean uses real division by natural powers, the real exponential and the separate obligations at target lines fifty-eight through seventy.",
+      "hypotheses": "The calls guard the size by requiring at least two qubits and more qubits than the fixed weight before imposing either estimate.",
+      "nonvacuity": "The guard on the size still leaves arbitrarily large natural numbers after any fixed threshold and weight.",
+      "quantifiers": "Applying the same predicate to each side introduces two independent sets of a positive real constant, a natural exponent, and a natural threshold.",
+      "scope_and_credit": "Both inverse-polynomial assumptions are displayed in subsection ten. The published comparison shares the setting of the earlier fixed-weight theorem.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "97126ae8317e1d1ceb272ba6bb354ebb16e792ccc7e3f63f9ef976c8cab6a1b9",
+  "repository": "lean4human/L4H-20261211-234406-3660-HaarMomentAndStochasticGapEquivalence",
+  "reviewer_operation": "site-review-EyxhIOpBv8PRKGjNAytSDKanuSc-nuUWkfF8gQe7T6k",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The original authors' comparison in Appendix F, subsection ten is the claimed equivalence of the two displayed asymptotic bounds for the same ordered pattern family at fixed positive weight. I checked the gate and sector definitions, the bidirectional connectivity convention, the complex Haar and independent circuit averages, the stochastic product and eigenvalue definition, and both eventual bounds against the frozen manuscript and target. The adjacent repetition questions and the stand-alone gap conjecture each have a separate source locator.",
+  "source_digest": "b453ed7c8aa7183598833682fe7de124c05a5e03087f96f116fb9bab02817977",
+  "target_id": "proposition"
+}
