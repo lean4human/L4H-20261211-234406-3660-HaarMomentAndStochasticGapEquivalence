@@ -22,6 +22,20 @@ template and frozen publisher manifests. The namespaced `lean/engineering/`
 tool selection is also paper-owned; it does not replace upstream book machinery.
 See [the contribution guide](CONTRIBUTE.md).
 
+With an installed `lean/targets.json`, the maintainer may also install
+`.github/workflows/paper-proof-recovery.yml` together with its downstream
+`.chrono-harness/filemap.project.json`. All three paths must be regular files.
+The layout check recognizes this pair outside the template manifests.
+Books validates the registration. The protected maintenance process checks
+the exact contents and the Mathesis publisher verifies the original proof
+before archiving. File placement alone grants no publication authority.
+
+An unselected repository with an installed target registry and the
+`template.d/lean4human.toml` layer and manifest may also keep the portal's
+regular `problem.json` file at the root as a zone 4 input. The topic owns
+this file. The ordinary size and file restrictions apply. Its presence
+grants no source admission or proof credit.
+
 No other root entry is allowed. Git administrative data and ignored local
 build/dependency directories are working files, not a fifth committed zone.
 The root Chrono Harness setup and checks write ignored local tool links in
