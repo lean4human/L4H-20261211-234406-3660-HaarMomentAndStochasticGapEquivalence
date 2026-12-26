@@ -7,9 +7,34 @@ pub fn owns_proof_layout(selected: bool, installed_registry: bool) -> bool {
     selected || installed_registry
 }
 
+#[cfg_attr(verus_keep_ghost, verus_spec(ok => ensures ok == (
+    !selected && proof_owner && topic_layer && regular && path@ == "problem.json"@
+)))]
+pub fn owns_topic_input(
+    selected: bool,
+    proof_owner: bool,
+    topic_layer: bool,
+    regular: bool,
+    path: &str,
+) -> bool {
+    !selected && proof_owner && topic_layer && regular && path == "problem.json"
+}
+
 #[cfg_attr(verus_keep_ghost, verus_spec(ok => ensures ok == (apply && has_moves)))]
 pub fn apply_moves(apply: bool, has_moves: bool) -> bool {
     apply && has_moves
+}
+
+#[cfg_attr(verus_keep_ghost, verus_spec(ok => ensures ok == (
+    registry && workflow && filemap && (path@ == ".github/workflows/paper-proof-recovery.yml"@
+        || path@ == ".chrono-harness/filemap.project.json"@)
+)))]
+pub fn owns_recovery(registry: bool, workflow: bool, filemap: bool, path: &str) -> bool {
+    registry
+        && workflow
+        && filemap
+        && (path == ".github/workflows/paper-proof-recovery.yml"
+            || path == ".chrono-harness/filemap.project.json")
 }
 
 pub enum Tidy {
@@ -360,6 +385,16 @@ pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
     // The installed registry owns the standalone proof layout. Its presence is
     // not catalog selection, target admission or proof validation.
     let proof_owner = owns_proof_layout(selected, root.join(proof::REGISTRY).is_file());
+    let topic_layer = metadata.contains("template.d/lean4human.toml");
+    // The downstream pair stays outside the two installed template manifests.
+    let regular = |name: &str| {
+        root.join(name)
+            .symlink_metadata()
+            .is_ok_and(|m| m.is_file())
+    };
+    let registry = regular(proof::REGISTRY);
+    let recovery = regular(".github/workflows/paper-proof-recovery.yml");
+    let filemap = regular(".chrono-harness/filemap.project.json");
     let p = if selected {
         json(&safe(root, "paper.json")?)?
     } else {
@@ -553,7 +588,11 @@ pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
         let proof_directory = proof_owner && m.is_dir() && proof::owned_path(&name);
         let frozen = record_path(&name, &rules) && hashes.contains_key(&name);
         let historic = history.contains_key(&name);
-        if parts.len() == 1 && !allowed.contains(&name) && !proof_directory {
+        if parts.len() == 1
+            && !allowed.contains(&name)
+            && !proof_directory
+            && !owns_topic_input(selected, proof_owner, topic_layer, m.is_file(), &name)
+        {
             add(&name, "four zones: unknown root entry");
         }
         let exempt = name == "paper.pdf"
@@ -647,6 +686,7 @@ pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
                     );
                 }
             }
+            _ if m.is_file() && owns_recovery(registry, recovery, filemap, &name) => (),
             _ if proof::workflow_path(&name) => {
                 if !proof_owner || !m.is_file() {
                     add(
